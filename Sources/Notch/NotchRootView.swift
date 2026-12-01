@@ -24,6 +24,7 @@ struct NotchRootView: View {
                 if let neck = model.neck {
                     GooNeck(neck: neck)
                         .fill(Palette.notch)
+                        .opacity(NotchWowbaePatches.transparentNotchBackground ? 0 : 1)
                         .transition(.identity)
                 }
                 // The joined notch's black, as one shape across the hole — see
@@ -405,7 +406,7 @@ struct NotchRootView: View {
                 // and below macOS 26 `glassy` is always false, so it is simply left
                 // at full opacity.
                 // Joined, the black is the one merged span underneath instead.
-                shape.fill(Palette.notch).opacity(glassy || dock || model.drawsMergedNotch ? 0 : 1)
+                shape.fill(Palette.notch).opacity(NotchWowbaePatches.hidesSolidNotchFill(glassy: glassy, dock: dock, drawsMergedNotch: model.drawsMergedNotch) ? 0 : 1)
 
             }
         }   
@@ -490,6 +491,7 @@ struct NotchRootView: View {
         let shown = model.drawsMergedNotch
         model.mergedShape
             .fill(Palette.notch)
+            .opacity(NotchWowbaePatches.transparentNotchBackground ? 0 : 1)
             .frame(width: size.width, height: size.height)
             // Surface tension: taking the hole, the body sags a little deeper
             // under its own weight and draws back up, so the stretch lands
