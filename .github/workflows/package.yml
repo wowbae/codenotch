@@ -31,7 +31,7 @@ jobs:
     # Same reason as the test job: an older image ships an Xcode that cannot
     # read the project at all — `objectVersion 77` is a format it does not
     # know — whatever the deployment target happens to be.
-    runs-on: macos-15
+    runs-on: macos-26
     steps:
       - uses: actions/checkout@v7
 
