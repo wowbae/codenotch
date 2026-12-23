@@ -78,16 +78,14 @@ enum GrokBotCache {
             at: persistenceDir, includingPropertiesForKeys: [.contentModificationDateKey]
         ) else { throw UsageProviderError.needsAuth }
 
+        let accountPrefix = "sand.client.slice.account."
         let caches = files.compactMap { url -> (slot: String, url: URL)? in
-            guard let key = decodeBlobName(url.lastPathComponent),
-                  key.hasSuffix(weeklyUsageSuffix),
-                  key.hasPrefix("sand.client.slice.account.")
-            else { return nil }
-            let slot = String(key.dropFirst("sand.client.slice.account.".count)
-                .dropLast(weeklyUsageSuffix.count))
-            // The key spells the slot URL-encoded (`auth0%7Cuser_…`); the slot
-            // blob names it plainly (`auth0|user_…`).
-            return (slot.removingPercentEncoding ?? slot, url)
+            GrokBotWowbaePatches.weeklyCacheEntry(
+                url: url,
+                accountPrefix: accountPrefix,
+                weeklySuffix: weeklyUsageSuffix,
+                decodeBlobName: decodeBlobName
+            )
         }
         guard !caches.isEmpty else { throw UsageProviderError.needsAuth }
 
@@ -102,7 +100,7 @@ enum GrokBotCache {
 
         var sawUnreadable = false
         for candidate in ordered {
-            guard let data = try? Data(contentsOf: candidate.url) else { continue }
+            guard let data = GrokBotWowbaePatches.cachePayload(at: candidate.url) else { continue }
             do {
                 return try reading(from: data, fallbackDate: modifiedAt(candidate.url))
             } catch UsageProviderError.nothingMetered {
